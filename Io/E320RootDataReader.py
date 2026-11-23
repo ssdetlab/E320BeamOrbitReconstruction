@@ -113,7 +113,7 @@ class E320RootDataReader:
                 [self.getPv(detEvent, self.bpm_quad1_3265_x_key), 
                  self.getPv(detEvent, self.bpm_quad1_3265_y_key)]) * 1e-3
         bpm3265Ev.cov = np.array([
-                [FacetConstraints.bpm2ResolutionSurceyShort**2, 0.0], 
+                [FacetConstraints.bpm2ResolutionEstShort**2, 0.0], 
                 [0.0, FacetConstraints.bpm2ResolutionEstLong**2]])
         bpm3265Ev.geoId = 3265
         bpm3265Ev.trigN = detEvent.trg_n
