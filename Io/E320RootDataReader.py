@@ -136,7 +136,29 @@ class E320RootDataReader:
         quad2Grad = np.abs(self.convertEpicsQuad(self.getPv(detEvent, self.li20_lgps_3261_bact)))
         quad3Grad = np.abs(self.convertEpicsQuad(self.getPv(detEvent, self.li20_lgps_3091_bact)))
         magnets = [quad1Grad, quad2Grad, quad3Grad]
-        
+
         self.currentIdx += 1
 
         return (clusters, magnets)
+
+    def readMetadata(self) -> tuple[int, int, list[float]]:
+        """
+        Read out the event meta data from the input stream without the
+        BPM measurements (e.g. dark current runs, no beam to measure)
+
+        return: (EUDAQ trigger number, run number, quadrupole gradients [T/m])
+        """
+        if (self.currentIdx >= self.nEntries):
+            raise RuntimeError("Current idx is greater than the number of entries")
+
+        self.tree.GetEntry(self.currentIdx)
+        detEvent = getattr(self.tree, self.cfg.eventKey)
+
+        quad1Grad = np.abs(self.convertEpicsQuad(self.getPv(detEvent, self.li20_lgps_3141_bact)))
+        quad2Grad = np.abs(self.convertEpicsQuad(self.getPv(detEvent, self.li20_lgps_3261_bact)))
+        quad3Grad = np.abs(self.convertEpicsQuad(self.getPv(detEvent, self.li20_lgps_3091_bact)))
+        magnets = [quad1Grad, quad2Grad, quad3Grad]
+
+        self.currentIdx += 1
+
+        return (detEvent.trg_n, detEvent.run_number, magnets)
