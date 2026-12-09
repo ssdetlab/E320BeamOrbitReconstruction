@@ -226,11 +226,11 @@ def processRun(
             print(f"{idx}/{nEntries}")
 
 if __name__ == "__main__":
-    pathToDataDir = "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_dataInRootFormat/local_alignment_data/raw/sig"
+    pathToDataDir = "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_dataInRootFormat/local_alignment_data/raw/bkg_dc"
     
     pathToAlignmentData = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
                            "out_data/data/global_2026_data/beamline_preparations/alignment/"
-                           "sm_no_steering/alignment-parameters.root")
+                           "sm_no_steering_steering_response_reest_bpm_res/alignment-parameters.root")
 
     # Alignment samples for the orbit shifts at the reference
     # (empty -> no alignment sample contribution)

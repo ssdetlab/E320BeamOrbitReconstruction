@@ -237,6 +237,8 @@ def processRun(
     residualMapX = defaultdict(list)
     residualMapY = defaultdict(list)
     gradientMap = defaultdict(list)
+    meanX = 0
+    meanY = 0
     for eventId,row in enumerate(dataReader):
         bpmMeasX = np.array([row[0], row[1], row[2], row[3]], dtype=float)
         bpmMeasY = np.array([row[4], row[5], row[6], row[7]], dtype=float)
@@ -245,7 +247,7 @@ def processRun(
         bpmErrsX = np.array(
                 [FacetConstraints.bpm0ResolutionSurveyShort, 
                  FacetConstraints.bpm1ResolutionSurveyShort, 
-                 FacetConstraints.bpm2ResolutionSurceyShort, 
+                 FacetConstraints.bpm2ResolutionSurveyShort, 
                  FacetConstraints.bpm3ResolutionSurveyShort])
         bpmErrsY = np.array(
                 [FacetConstraints.bpm0ResolutionSurveyLong, 
@@ -271,8 +273,14 @@ def processRun(
         residualMapY[settingKey].append(residualsY)
         gradientMap[settingKey].append(magnets)
 
+        meanX += float(row[0])
+        meanY += float(row[4])
+
         if (eventId % 100 == 0):
             print(f"{eventId}")
+
+    meanX /= len(dataReader)
+    meanY /= len(dataReader)
 
     # ------------------------------------------------------
     # Regression of the residual covariances on the BPM variances per plane
@@ -303,6 +311,11 @@ def processRun(
             settings.append(grads)
 
         print("-"*50)
+        print(f"MEAN X: {meanX}")
+        print(f"MEAN Y: {meanY}")
+
+        results["meanX"] = meanX
+        results["meanY"] = meanY
         print(f"Plane {plane}: {len(settings)} settings with at least {minEventsPerSetting} events")
         if (len(settings) < 2):
             print(f"Plane {plane}: at least 2 magnet settings are needed, skipping")
@@ -336,10 +349,12 @@ def processRun(
 
 if __name__ == "__main__":
     pathToInFile = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-                    "quad_scan_data_facet/sm_quad_scan_no_steering/outFile.csv")
+                    "quad_scan_data_facet/sm_quad_scan_steering_split/condition-4.csv")
+    # pathToAlignmentData = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
+    #                        "out_data/data/global_2026_data/beamline_preparations/alignment/"
+    #                        "sm_no_steering_est_bpm_res_steering_response/alignment-parameters.root")
     pathToAlignmentData = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-                           "out_data/data/test/"
-                           "alignment-parameters.root")
+                           "out_data/test/alignment/alignment-parameters.root")
 
     processRun(pathToInFile = pathToInFile,
                pathToAlignmentData = pathToAlignmentData, 
@@ -347,3 +362,58 @@ if __name__ == "__main__":
                gradientResolution = 1e-3,
                minEventsPerSetting = 10)
 
+    # inDataDir = "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/sm_quad_scan_steering_split"
+    # inDataPaths = list(Path(inDataDir).rglob('*.csv'))
+    # inDataPaths.sort()
+
+    # inAlignmentDir = "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/out_data/test/alignments"
+    # inAlignmentPaths = list(Path(inAlignmentDir).rglob('*.root'))
+    # inAlignmentPaths.sort()
+
+    # print(len(inDataPaths))
+    # print(len(inAlignmentPaths))
+
+    # outFile = open("bpm-res.csv", "w", newline="")
+    # writer = csv.writer(outFile, delimiter=",", quotechar="|", quoting=csv.QUOTE_MINIMAL)
+    # for i in range(len(inDataPaths)):
+    #     pathToInFile = str(inDataPaths[i])
+    #     pathToAlignmentData = str(inAlignmentPaths[i])
+    #     result = processRun(pathToInFile = pathToInFile,
+    #                pathToAlignmentData = pathToAlignmentData, 
+    #                alignmentTreeName = "alignment-parameters", 
+    #                gradientResolution = 1e-3,
+    #                minEventsPerSetting = 10)
+    #     
+    #     shortRes = np.sqrt(result["Short"]["variances"])
+    #     shortResErr = np.sqrt(np.diag(result["Short"]["cov"])) / (2 * shortRes)
+
+    #     longRes = np.sqrt(result["Long"]["variances"])
+    #     longResErr = np.sqrt(np.diag(result["Long"]["cov"])) / (2 * longRes)
+
+    #     posX = result["meanX"] * 1e3
+    #     posY = result["meanY"] * 1e3
+
+    #     print(posX, posY)
+    #     print(shortRes * 1e6)
+    #     print(shortResErr * 1e6)
+    #     print(longRes * 1e6)
+    #     print(longResErr * 1e6)
+    #     writer.writerow([
+    #         posX,
+    #         posY, 
+    #         shortRes[0] * 1e6, 
+    #         shortRes[1] * 1e6, 
+    #         shortRes[2] * 1e6, 
+    #         shortRes[3] * 1e6, 
+    #         shortResErr[0] * 1e6, 
+    #         shortResErr[1] * 1e6, 
+    #         shortResErr[2] * 1e6, 
+    #         shortResErr[3] * 1e6, 
+    #         longRes[0] * 1e6, 
+    #         longRes[1] * 1e6, 
+    #         longRes[2] * 1e6, 
+    #         longRes[3] * 1e6, 
+    #         longResErr[0] * 1e6, 
+    #         longResErr[1] * 1e6, 
+    #         longResErr[2] * 1e6, 
+    #         longResErr[3] * 1e6])

@@ -39,7 +39,7 @@ class FacetConstraints:
 
     bpm0ResolutionSurveyShort = 0.05 * 1e-3
     bpm1ResolutionSurveyShort = 0.05 * 1e-3
-    bpm2ResolutionSurceyShort = 0.15 * 1e-3
+    bpm2ResolutionSurveyShort = 0.15 * 1e-3
     bpm3ResolutionSurveyShort = 0.15 * 1e-3
 
     # Estimated resolution of the BPMs [m]
@@ -54,16 +54,27 @@ class FacetConstraints:
     # bpm2ResolutionEstShort = 15.06 * 1e-6
     # bpm3ResolutionEstShort = 14.02 * 1e-6
 
-    # SM scan, no steering, SM steering steering response
-    bpm0ResolutionEstLong = 5.63 * 1e-6
-    bpm1ResolutionEstLong = 6.07 * 1e-6
-    bpm2ResolutionEstLong = 14.11 * 1e-6
-    bpm3ResolutionEstLong = 13.80 * 1e-6
+    # # SM scan, no steering, SM steering steering response
+    # bpm0ResolutionEstLong = 5.65 * 1e-6
+    # bpm1ResolutionEstLong = 6.08 * 1e-6
+    # bpm2ResolutionEstLong = 14.11 * 1e-6
+    # bpm3ResolutionEstLong = 13.79 * 1e-6
 
-    bpm0ResolutionEstShort = 5.63 * 1e-6
-    bpm1ResolutionEstShort = 6.45 * 1e-6
-    bpm2ResolutionEstShort = 15.06 * 1e-6
-    bpm3ResolutionEstShort = 14.02 * 1e-6
+    # bpm0ResolutionEstShort = 5.65 * 1e-6
+    # bpm1ResolutionEstShort = 6.45 * 1e-6
+    # bpm2ResolutionEstShort = 15.06 * 1e-6
+    # bpm3ResolutionEstShort = 14.02 * 1e-6
+
+    # SM scan, steering condition 9 steering
+    bpm0ResolutionEstLong = 2.29 * 1e-6
+    bpm1ResolutionEstLong = 5.70 * 1e-6
+    bpm2ResolutionEstLong = 10.50 * 1e-6
+    bpm3ResolutionEstLong = 7.87 * 1e-6
+
+    bpm0ResolutionEstShort = 6.52 * 1e-6
+    bpm1ResolutionEstShort = 7.81 * 1e-6
+    bpm2ResolutionEstShort = 10.64 * 1e-6
+    bpm3ResolutionEstShort = 8.41 * 1e-6
 
     # Parameters of the quads
     quad0CenterPrimary = 1990.925
@@ -107,13 +118,13 @@ class FacetConstraints:
     # (setSteeringResponse, 0 -> no correction; 
     # estimate with SteeringResponseEstimationRunCsv.py)
     steeringResponseLong = [
-        [0.000000e+00, 0.0], # bpm0 shift
-        [0.000000e+00, 0.0], # bpm1 shift
-        [-2.676824e-01, 0.0], # bpm2 shift
-        [-2.940162e-01, 0.0], # bpm3 shift
-        [-1.678738e-01, 0.0], # quad1 shift
-        [-3.520131e-01, 0.0], # quad2 shift
-        [-2.424632e-01, 0.0], # quad3 shift
+        [1.016953e-01, 0.0], # bpm0 shift
+        [1.601691e-01, 0.0], # bpm1 shift
+        [-6.283854e-02, 0.0], # bpm2 shift
+        [-5.157208e-02, 0.0], # bpm3 shift
+        [0.000000e+00, 0.0], # quad1 shift
+        [-1.567540e-01, 0.0], # quad2 shift
+        [0.000000e+00, 0.0], # quad3 shift
         [0.000000e+00, 0.0], # quad1 tilt
         [0.000000e+00, 0.0], # quad2 tilt
         [0.000000e+00, 0.0], # quad3 tilt
@@ -135,13 +146,21 @@ class FacetConstraints:
     # at the reference [m^2, m rad; m rad, rad^2] (setGradientSystematicCov, 
     # 0 -> no contribution; estimate with GradientSystematicEstimationRunCsv.py)
     gradientSystematicCovLong = [
-        [2.668391e-11, -1.208138e-11],
-        [-1.208138e-11, 1.530059e-11],
+        [0.0, 0.0],
+        [0.0, 0.0],
     ]
     gradientSystematicCovShort = [
-        [6.307348e-11, -3.137739e-11],
-        [-3.137739e-11, 3.047041e-11],
+        [0.0, 0.0],
+        [0.0, 0.0],
     ]
+    # gradientSystematicCovLong = [
+    #     [3.721459e-11, -1.516818e-11],
+    #     [-1.516818e-11, 1.458679e-11],
+    # ]
+    # gradientSystematicCovShort = [
+    #     [6.245223e-11, -3.199172e-11],
+    #     [-3.199172e-11, 2.983546e-11],
+    # ]
 
     # Beam bunch parameters at the reference: spot size [m], 
     # angular divergence [rad], size-divergence correlation coefficient

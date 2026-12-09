@@ -1,3 +1,4 @@
+import enum
 import sys
 import numpy as np
 from pathlib import Path
@@ -29,9 +30,6 @@ def processRun(inFilePath, outFilePath):
         bpmYs[idx,:] = np.array([row[4], row[5], row[6], row[7]], dtype=float)
         quadGrads[idx,:] = np.array([row[8], row[9], row[10]], dtype=float)
     
-    print(bpmXs)
-    print(quadGrads)
-    
     # ------------------------------------------------------
     quadSigmaConstraintShift = FacetConstraints.quadSurveySigmaShift
     quadSigmaConstraintTilt = FacetConstraints.quadSurveySigmaTilt
@@ -39,13 +37,13 @@ def processRun(inFilePath, outFilePath):
     beamEnergy = 10 * 1e9 * GeneralConstraints.e
     
     quadShiftsLong = np.array([
-        0,
-        0,
-        0], dtype=np.float64)
+        FacetConstraints.quad1CenterLong,
+        FacetConstraints.quad2CenterLong,
+        FacetConstraints.quad3CenterLong], dtype=np.float64)
     quadShiftsShort = np.array([
-        0,
-        0,
-        0], dtype=np.float64)
+        FacetConstraints.quad1CenterShort,
+        FacetConstraints.quad2CenterShort,
+        FacetConstraints.quad3CenterShort], dtype=np.float64)
     
     # Quad tilts, fixed in the alignment fit at the survey values [rad]
     quadTiltsLong = np.array([
@@ -112,11 +110,13 @@ def processRun(inFilePath, outFilePath):
     freeToQuadLenght = np.array([
         (FacetConstraints.quad1CenterPrimary - FacetConstraints.quad1HalfPrimary) - FacetConstraints.bpm0CenterPrimary,
         (FacetConstraints.quad2CenterPrimary - FacetConstraints.quad2HalfPrimary) - FacetConstraints.bpm1CenterPrimary,
-        (FacetConstraints.quad3CenterPrimary - FacetConstraints.quad3HalfPrimary) - FacetConstraints.bpm2CenterPrimary], dtype=np.float64)
+        (FacetConstraints.quad3CenterPrimary - FacetConstraints.quad3HalfPrimary) - FacetConstraints.bpm2CenterPrimary], 
+                                dtype=np.float64)
     quadToBPMLenght = np.array([
         FacetConstraints.bpm1CenterPrimary - (FacetConstraints.quad1CenterPrimary + FacetConstraints.quad1HalfPrimary),
         FacetConstraints.bpm2CenterPrimary - (FacetConstraints.quad2CenterPrimary + FacetConstraints.quad2HalfPrimary),
-        FacetConstraints.bpm3CenterPrimary - (FacetConstraints.quad3CenterPrimary + FacetConstraints.quad3HalfPrimary)], dtype=np.float64)
+        FacetConstraints.bpm3CenterPrimary - (FacetConstraints.quad3CenterPrimary + FacetConstraints.quad3HalfPrimary)], 
+                               dtype=np.float64)
     
     referenceDistance = 0
     
@@ -297,14 +297,16 @@ def processRun(inFilePath, outFilePath):
 
 if __name__ == "__main__":
     inFilePath = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-                  "quad_scan_data_facet/sm_quad_scan_no_steering/outFile.csv")
+                  "quad_scan_data_facet/sm_quad_scan_steering/outFile.csv")
     outFilePath = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
                    "out_data/alignment-parameters.root")
     processRun(inFilePath, outFilePath)
 
     # inDir = "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/sm_quad_scan_steering_split"
     # inPaths = Path(inDir).rglob('*.csv')
-    # for path in inPaths:
+    # for i,path in enumerate(inPaths):
+    #     # if (i < 6):
+    #     #     continue
     #     strPath = str(path)
     #     print(path)
     #     prefixIdx1 = strPath.find("-")
@@ -313,3 +315,4 @@ if __name__ == "__main__":
     #     outFilePath = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
     #                    "out_data/alignment-parameters-" + prefix + ".root")
     #     processRun(path, outFilePath)
+    #     break

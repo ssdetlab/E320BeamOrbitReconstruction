@@ -18,6 +18,28 @@ class SimConstraints:
     bpm2CenterShort = 2.942 * 1e-3
     bpm3CenterShort = 3.246 * 1e-3
 
+    # Survey resolution of the BPMs [m]
+    bpm0ResolutionSurveyLong = 0.05 * 1e-3
+    bpm1ResolutionSurveyLong = 0.05 * 1e-3
+    bpm2ResolutionSurveyLong = 0.05 * 1e-3
+    bpm3ResolutionSurveyLong = 0.05 * 1e-3
+
+    bpm0ResolutionSurveyShort = 0.05 * 1e-3
+    bpm1ResolutionSurveyShort = 0.05 * 1e-3
+    bpm2ResolutionSurveyShort = 0.05 * 1e-3
+    bpm3ResolutionSurveyShort = 0.05 * 1e-3
+
+    # Estimated resolution of the BPMs [m]
+    bpm0ResolutionEstLong = 60.81 * 1e-6
+    bpm1ResolutionEstLong = 39.57 * 1e-6
+    bpm2ResolutionEstLong = 34.17 * 1e-6
+    bpm3ResolutionEstLong = 53.10 * 1e-6
+
+    bpm0ResolutionEstShort = 60.81 * 1e-6
+    bpm1ResolutionEstShort = 36.06 * 1e-6
+    bpm2ResolutionEstShort = 40.12 * 1e-6
+    bpm3ResolutionEstShort = 46.33 * 1e-6
+
     # --------------------------------------------------------------
     # Parameters of the quads
                  
@@ -41,28 +63,28 @@ class SimConstraints:
     quad3CenterPrimary = 8606 * 1e-3
 
     quad0CenterLong = 0.056 * 1e-3
-    quad1CenterLong = -0.055 * 1e-3
-    quad2CenterLong = -0.164 * 1e-3
-    quad3CenterLong = 0.042 * 1e-3
+    quad1CenterLong = -0.194 * 1e-3
+    quad2CenterLong = -0.253 * 1e-3
+    quad3CenterLong = -0.146 * 1e-3
 
     quad0CenterShort = 1.821 * 1e-3
-    quad1CenterShort = 3.5 * 1e-3
-    quad2CenterShort = 2.642 * 1e-3
-    quad3CenterShort = 3.546 * 1e-3
+    quad1CenterShort = 3.429 * 1e-3
+    quad2CenterShort = 2.659 * 1e-3
+    quad3CenterShort = 3.601 * 1e-3
 
     # Rotation [rad]
-    quad1Pitch = 1 * 1e-3
-    quad2Pitch = -1 * 1e-3
-    quad3Pitch = 1 * 1e-3
+    quad1Pitch = 0
+    quad2Pitch = 0
+    quad3Pitch = 0
 
-    quad1Yaw = 2 * 1e-3
-    quad2Yaw = -2 * 1e-3
-    quad3Yaw = 2 * 1e-3
+    quad1Yaw = 0
+    quad2Yaw = 0
+    quad3Yaw = 0
 
     # Survey precision of the quads, used as the widths of the 
     # survey constraints in the alignment fits
     quadSurveySigmaShift = 100 * 1e-6 # [m]
-    quadSurveySigmaTilt = 1 * 1e-3 # [rad]
+    quadSurveySigmaTilt = 1 * 1e-9 # [rad]
 
     # --------------------------------------------------------------
     # Reference

@@ -381,11 +381,11 @@ def processRun(
 
 if __name__ == "__main__":
     pathToDataDir = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_dataInRootFormat/"
-                     "sim/test/bpm_resolutions/clusters")
+                     "sim/test/test/clusters")
     pathToMagDir = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_dataInRootFormat/"
-                    "sim/test/bpm_resolutions/magnets")
+                    "sim/test/test/magnets")
     pathToAlignmentData = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-                           "out_data/sim/alignment_shifts/alignment/"
+                           "out_data/test/alignment/"
                            "alignment-parameters.root")
 
     processRun(pathToDataDir = pathToDataDir,

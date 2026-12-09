@@ -36,7 +36,8 @@ def sampleSurvey(truth: npt.NDArray[np.float64], sigma: float) -> npt.NDArray[np
     return survey
 
 # ------------------------------------------------------
-pathToDataDir = "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_dataInRootFormat/sim/test/alignment_shifts_quad_rots/alignment/clusters"
+pathToDataDir = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_dataInRootFormat/"
+                 "sim/test/test/clusters")
 dataPathList = Path(pathToDataDir).rglob('*.root')
 dataPaths = [str(path) for path in dataPathList]
 for path in dataPaths:
@@ -51,7 +52,8 @@ dataReaderCfg.filePaths = dataPaths
 dataReader = E320RootSimClusterReader(dataReaderCfg)
 print(dataReader.availableEvents())
 
-pathToMagDir = "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_dataInRootFormat/sim/test/alignment_shifts_quad_rots/alignment/magnets"
+pathToMagDir = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_dataInRootFormat/"
+                "sim/test/test/magnets")
 magPathList = Path(pathToMagDir).rglob('*.root')
 magPaths = [str(path) for path in magPathList]
 for path in magPaths:
@@ -226,16 +228,24 @@ for eventId in range(eventIdMin, eventIdMax):
     magnets = np.array(magReader.read(eventId))
     quadGrads.append(magnets)
 
+    if (len(clusters) != 4):
+        continue
+
     measX = np.array(
             [clusters[0].measurement[0], 
              clusters[1].measurement[0], 
              clusters[2].measurement[0], 
              clusters[3].measurement[0]])
     errsX = np.array(
-            [np.sqrt(clusters[0].cov[0][0]), 
-             np.sqrt(clusters[1].cov[0][0]), 
-             np.sqrt(clusters[2].cov[0][0]), 
-             np.sqrt(clusters[3].cov[0][0])])
+            [SimConstraints.bpm0ResolutionEstShort, 
+             SimConstraints.bpm1ResolutionEstShort, 
+             SimConstraints.bpm2ResolutionEstShort, 
+             SimConstraints.bpm3ResolutionEstShort])
+    # errsX = np.array(
+    #         [np.sqrt(clusters[0].cov[0][0]), 
+    #          np.sqrt(clusters[1].cov[0][0]), 
+    #          np.sqrt(clusters[2].cov[0][0]), 
+    #          np.sqrt(clusters[3].cov[0][0])])
     bpmShotsX.append(measX)
     bpmErrsX.append(errsX)
 
@@ -245,10 +255,15 @@ for eventId in range(eventIdMin, eventIdMax):
              clusters[2].measurement[1], 
              clusters[3].measurement[1]])
     errsY = np.array(
-            [np.sqrt(clusters[0].cov[1][1]), 
-             np.sqrt(clusters[1].cov[1][1]), 
-             np.sqrt(clusters[2].cov[1][1]), 
-             np.sqrt(clusters[3].cov[1][1])])
+            [SimConstraints.bpm0ResolutionEstLong, 
+             SimConstraints.bpm1ResolutionEstLong, 
+             SimConstraints.bpm2ResolutionEstLong, 
+             SimConstraints.bpm3ResolutionEstLong])
+    # errsY = np.array(
+    #         [np.sqrt(clusters[0].cov[1][1]), 
+    #          np.sqrt(clusters[1].cov[1][1]), 
+    #          np.sqrt(clusters[2].cov[1][1]), 
+    #          np.sqrt(clusters[3].cov[1][1])])
     bpmShotsY.append(measY)
     bpmErrsY.append(errsY)
 

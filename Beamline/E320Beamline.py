@@ -105,15 +105,15 @@ class E320Beamline(ABC):
         # Free parameters of the alignment fit
         # (fixed BPM0 and BPM1 define the gauge: translation + tilt)
         self.bpmFree = np.zeros(shape=(4), dtype=bool)
-        self.bpmFree[0] = False # before the IP
-        self.bpmFree[1] = False # after quad 0
+        self.bpmFree[0] = True # before the IP
+        self.bpmFree[1] = True # after quad 0
         self.bpmFree[2] = True # after quad 1
         self.bpmFree[3] = True # after quad 2
 
         self.quadShiftsFree = np.zeros(shape=(3), dtype=bool)
-        self.quadShiftsFree[0] = True # quad 0
+        self.quadShiftsFree[0] = False # quad 0
         self.quadShiftsFree[1] = True # quad 1
-        self.quadShiftsFree[2] = True # quad 2
+        self.quadShiftsFree[2] = False # quad 2
 
         self.quadTiltsFree = np.zeros(shape=(3), dtype=bool)
         self.quadTiltsFree[0] = False # quad 0

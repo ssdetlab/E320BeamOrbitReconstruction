@@ -242,6 +242,17 @@ def processRun(
                  np.sqrt(clusters[2].cov[1][1]), 
                  np.sqrt(clusters[3].cov[1][1])])
     
+        # bpmErrsX = np.array(
+        #         [SimConstraints.bpm0ResolutionEstShort, 
+        #          SimConstraints.bpm1ResolutionEstShort, 
+        #          SimConstraints.bpm2ResolutionEstShort, 
+        #          SimConstraints.bpm3ResolutionEstShort])
+        # bpmErrsY = np.array(
+        #         [SimConstraints.bpm0ResolutionEstLong, 
+        #          SimConstraints.bpm1ResolutionEstLong, 
+        #          SimConstraints.bpm2ResolutionEstLong, 
+        #          SimConstraints.bpm3ResolutionEstLong])
+
         fitResX = beamlineX.optimizeBeam(bpmMeasX, bpmErrsX, magnets)
         fitResY = beamlineY.optimizeBeam(bpmMeasY, bpmErrsY, magnets)
     
@@ -302,17 +313,26 @@ def processRun(
             print(f"{eventId}/{eventIdMax - eventIdMin}")
 
 if __name__ == "__main__":
-    pathToDataDir = "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_dataInRootFormat/sim/test/alignment_shifts_quad_rots/test/clusters"
+    pathToDataDir = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_dataInRootFormat/"
+                     "sim/test/test/clusters")
     
-    pathToMagDir = "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_dataInRootFormat/sim/test/alignment_shifts_quad_rots/test/magnets"
+    pathToMagDir = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_dataInRootFormat/"
+                    "sim/test/test/magnets")
     
     pathToAlignmentData = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-                           "out_data/sim/alignment_shifts_quad_rots/alignment_rots/"
+                           "out_data/sim/test/alignment/"
                            "alignment-parameters.root")
 
     # Alignment samples for the orbit shifts at the reference
     # (empty -> no alignment sample contribution)
     pathsToAlignmentSamples = []
+    # pathToSystematicAlignmentSamplesDir = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
+    #                                        "out_data/sim/test/alignment_samples_2")
+    # systematicAlignmentSamplesPaths = Path(pathToSystematicAlignmentSamplesDir).rglob('*.root')
+    # print("Systematic alignment:")
+    # for path in systematicAlignmentSamplesPaths:
+    #     pathsToAlignmentSamples.append(str(path))
+    #     print(path)
     
     outDirPath = "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/out_data"
 

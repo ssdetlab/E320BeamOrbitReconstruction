@@ -19,7 +19,7 @@ from Types.BeamOrbit import BeamOrbit
 
 # ------------------------------------------------------
 inFilePath = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-              "quad_scan_data_facet/sm_quad_scan_no_steering/outFile.csv")
+              "quad_scan_data_facet/sm_quad_scan_steering/outFile.csv")
 inFile = open(inFilePath)
 dataReader = list(csv.reader(inFile, delimiter=",", quotechar='|'))
 
@@ -37,9 +37,12 @@ print(bpmXs)
 print(quadGrads)
 
 # ------------------------------------------------------
+# alignmentFilePath = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
+#                      "out_data/data/global_2026_data/beamline_preparations/alignment/"
+#                      "sm_no_steering_steering_response_reest_bpm_res/alignment-parameters.root")
 alignmentFilePath = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-                     "out_data/data/global_2026_data/beamline_preparations/alignment/"
-                     "sm_no_steering/alignment-parameters.root")
+                     "out_data/test/alignment/"
+                     "alignment-parameters.root")
 alignmentReaderCfg = E320RootBeamlineAlignmentReader.Config()
 alignmentReaderCfg.treeName = "alignment-parameters"
 alignmentReaderCfg.filePath = alignmentFilePath
