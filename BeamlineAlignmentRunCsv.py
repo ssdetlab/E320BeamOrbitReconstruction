@@ -1,7 +1,8 @@
-import enum
 import sys
 import numpy as np
 from pathlib import Path
+
+from numpy._core.multiarray import dtype
 
 from Io.E320RootBeamlineAlignmentWriter import E320RootBeamlineAlignmentWriter
 
@@ -175,6 +176,7 @@ def processRun(inFilePath, outFilePath):
     
     quadGrads = []
     
+    meanBpm0BeamPos = np.zeros(shape=(2))
     for eventId,row in enumerate(dataReader):
         magnets = np.array([row[8], row[9], row[10]], dtype=float)
         quadGrads.append(magnets)
@@ -196,6 +198,9 @@ def processRun(inFilePath, outFilePath):
                  FacetConstraints.bpm3ResolutionEstLong])
         bpmShotsY.append(measY)
         bpmErrsY.append(errsY)
+
+        meanBpm0BeamPos += np.array((row[0], row[4]), dtype=np.float64)
+    meanBpm0BeamPos /= len(dataReader)
     
     quadGrads = np.array(quadGrads, dtype=np.float64)
     
@@ -293,11 +298,12 @@ def processRun(inFilePath, outFilePath):
             ndfY, 
             ndfX, 
             alignmentCov, 
-            bpmCovs)
+            bpmCovs,
+            meanBpm0BeamPos)
 
 if __name__ == "__main__":
     inFilePath = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-                  "quad_scan_data_facet/sm_quad_scan_steering/outFile.csv")
+                  "quad_scan_data_facet/sm_quad_scan_no_steering/outFile.csv")
     outFilePath = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
                    "out_data/alignment-parameters.root")
     processRun(inFilePath, outFilePath)
@@ -305,8 +311,6 @@ if __name__ == "__main__":
     # inDir = "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/sm_quad_scan_steering_split"
     # inPaths = Path(inDir).rglob('*.csv')
     # for i,path in enumerate(inPaths):
-    #     # if (i < 6):
-    #     #     continue
     #     strPath = str(path)
     #     print(path)
     #     prefixIdx1 = strPath.find("-")
@@ -315,4 +319,3 @@ if __name__ == "__main__":
     #     outFilePath = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
     #                    "out_data/alignment-parameters-" + prefix + ".root")
     #     processRun(path, outFilePath)
-    #     break
