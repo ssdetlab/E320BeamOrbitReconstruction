@@ -39,6 +39,9 @@ class E320RootBeamlineAlignmentWriter:
         # [x, y, z] convention for the position vectors, 
         # [pitch, yaw] for quad angles
 
+        # Mean BPM0 hits position [mm]
+        self.meanBpm0BeamPos = ROOT.TVector2()
+
         # BPM positions [mm]
         self.bpm0Position = ROOT.TVector3()
         self.bpm1Position = ROOT.TVector3()
@@ -120,6 +123,9 @@ class E320RootBeamlineAlignmentWriter:
 
         bufSize = 32000
         splitLvl = 0
+
+        # Mean BPM0 hits position [mm]
+        self.tree.Branch("meanBpm0BeamPos", self.meanBpm0BeamPos, bufSize, splitLvl)
 
         # BPM positions [mm]
         self.tree.Branch("bpm0Position", self.bpm0Position, bufSize, splitLvl)
@@ -300,7 +306,8 @@ class E320RootBeamlineAlignmentWriter:
             alignmentLongNdf: int,
             alignmentShortNdf: int,
             alignmentCov: npt.NDArray[np.float64], 
-            bpmCovs: list[npt.NDArray[np.float64]]) -> None:
+            bpmCovs: list[npt.NDArray[np.float64]], 
+            meanBpm0BeamPos: npt.NDArray[np.float64]) -> None:
         """
         Write alignment parameters
 
@@ -390,6 +397,9 @@ class E320RootBeamlineAlignmentWriter:
         self.bpmFree.clear()
         self.quadShiftsFree.clear()
         self.quadTiltsFree.clear()
+
+        # Mean BPM0 hits position [mm]
+        self.meanBpm0BeamPos.Set(meanBpm0BeamPos[0] * 1e3, meanBpm0BeamPos[1] * 1e3)
 
         # BPM positions [mm]
         setPosition(self.bpm0Position, bpmPositions[0])
