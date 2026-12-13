@@ -5,22 +5,32 @@ from Types.BeamState import BeamState
 
 def getAlignmentSampleCov(shifts: npt.NDArray[np.float64], rmsThreshold: int) -> npt.NDArray[np.float64]:
     """
-    Diagonal covariance of the orbit shifts for the alignment samples:
-    per component, the RMS of the shifts about the current alignment 
-    (shift = 0) for more than rmsThreshold samples, 
-    the half-range of the shifts otherwise
+    Covariance of the orbit shifts for the alignment samples, 
+    about the current alignment (shift = 0): 
+    for more than rmsThreshold samples the second moment matrix 
+    of the shifts, mean over the samples of shift shift^T, 
+    otherwise the half-ranges of the shifts as the widths with 
+    the correlations of the second moment matrix
 
     shifts: shifts with respect to the current alignment, 
         one row per sample (at least one)
-    rmsThreshold: number of samples above which the RMS is used
+    rmsThreshold: number of samples above which the second moment is used
 
-    return: diagonal covariance, diag(RMS^2) or diag(half-range^2)
+    return: covariance (full matrix, PSD)
     """
+    moment = shifts.T @ shifts / len(shifts)
+    # print(f"SHIFTS: {shifts}")
+    # print(f"AAAA {np.sqrt(np.diag(moment)) * 1e3}")
     if (len(shifts) > rmsThreshold):
-        width = np.sqrt(np.mean(shifts**2, axis=0))
-    else:
-        width = 0.5 * (np.max(shifts, axis=0) - np.min(shifts, axis=0))
-    return np.diag(width**2)
+        return moment
+
+    width = 0.5 * (np.max(shifts, axis=0) - np.min(shifts, axis=0))
+    rms = np.sqrt(np.diagonal(moment))
+    corr = np.zeros(shape=moment.shape, dtype=np.float64)
+    nonZero = rms > 0
+    corr[np.ix_(nonZero, nonZero)] = moment[np.ix_(nonZero, nonZero)] / np.outer(rms[nonZero], rms[nonZero])
+    np.fill_diagonal(corr, 1.0)
+    return np.outer(width, width) * corr
 
 class BeamOrbitFitResult:
     """
