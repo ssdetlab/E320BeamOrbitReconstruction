@@ -1,3 +1,4 @@
+from math import nan
 import sys
 import csv
 import numpy as np
@@ -349,12 +350,12 @@ def processRun(
 
 if __name__ == "__main__":
     pathToInFile = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-                    "quad_scan_data_facet/sm_quad_scan_steering_split/condition-4.csv")
+                    "quad_scan_data_facet/sm_quad_scan_no_steering/outFile.csv")
     # pathToAlignmentData = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
     #                        "out_data/data/global_2026_data/beamline_preparations/alignment/"
     #                        "sm_no_steering_est_bpm_res_steering_response/alignment-parameters.root")
-    pathToAlignmentData = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-                           "out_data/test/alignment/alignment-parameters.root")
+    # 
+    pathToAlignmentData = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/out_data/data/global_2026_data/beamline_preparations/alignment/initial_alignment_sm_no_steering/alignment-parameters.root")
 
     processRun(pathToInFile = pathToInFile,
                pathToAlignmentData = pathToAlignmentData, 
@@ -366,7 +367,7 @@ if __name__ == "__main__":
     # inDataPaths = list(Path(inDataDir).rglob('*.csv'))
     # inDataPaths.sort()
 
-    # inAlignmentDir = "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/out_data/test/alignments"
+    # inAlignmentDir = "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/out_data/data/global_2026_data/beamline_preparations/steering_systematic/initial_alignment_sm_steering"
     # inAlignmentPaths = list(Path(inAlignmentDir).rglob('*.root'))
     # inAlignmentPaths.sort()
 
@@ -375,6 +376,8 @@ if __name__ == "__main__":
 
     # outFile = open("bpm-res.csv", "w", newline="")
     # writer = csv.writer(outFile, delimiter=",", quotechar="|", quoting=csv.QUOTE_MINIMAL)
+    # meanResShort = np.zeros(shape=(4))
+    # meanResLong = np.zeros(shape=(4))
     # for i in range(len(inDataPaths)):
     #     pathToInFile = str(inDataPaths[i])
     #     pathToAlignmentData = str(inAlignmentPaths[i])
@@ -384,6 +387,13 @@ if __name__ == "__main__":
     #                gradientResolution = 1e-3,
     #                minEventsPerSetting = 10)
     #     
+    #     varsShort = result["Short"]["variances"]
+    #     varsLong = result["Long"]["variances"]
+    #     if (varsShort[0] < 0):
+    #         varsShort[0] = varsLong[0]
+    #     if (varsLong[0] < 0):
+    #         varsLong[0] = varsShort[0]
+    #         
     #     shortRes = np.sqrt(result["Short"]["variances"])
     #     shortResErr = np.sqrt(np.diag(result["Short"]["cov"])) / (2 * shortRes)
 
@@ -392,6 +402,14 @@ if __name__ == "__main__":
 
     #     posX = result["meanX"] * 1e3
     #     posY = result["meanY"] * 1e3
+
+    #     print("\n"*5)
+    #     print(shortRes)
+    #     print(longRes)
+    #     print("\n"*5)
+
+    #     meanResShort += shortRes
+    #     meanResLong += longRes
 
     #     print(posX, posY)
     #     print(shortRes * 1e6)
@@ -417,3 +435,6 @@ if __name__ == "__main__":
     #         longResErr[1] * 1e6, 
     #         longResErr[2] * 1e6, 
     #         longResErr[3] * 1e6])
+
+    # print(f"MEAN RES SHORT {meanResShort / len(inDataPaths) * 1e6}")
+    # print(f"MEAN RES LONG {meanResLong / len(inDataPaths) * 1e6}")
