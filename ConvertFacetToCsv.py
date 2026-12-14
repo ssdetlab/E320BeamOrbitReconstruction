@@ -21,7 +21,9 @@ from SplitSteeringSampleRun import splitSteeringConditions
 # steering conditions with the BPM0 grid procedure (splitSteeringConditions),
 # shots outside the conditions are dropped. Before the split, the shots with
 # a NaN in any of the PVs read are thrown away (PVs that are NaN in all the
-# shots of the file are not checked). Per condition, the shots with
+# shots of the file are not checked), and so are the shots with a value
+# of a PV outside its manual limits (pvLimits, e.g. a minimal TMIT to drop
+# the shots without beam). Per condition, the shots with
 # a zero reading of a PMT (PMT_ PVs, DAQ dropouts) are thrown away. Then,
 # per changing per-shot PV v (BSA_List_S20), with the mean m_v and the
 # standard deviation s_v of the remaining shots between the qLow and qHigh
@@ -99,6 +101,33 @@ def getNanFreeShots(columns: npt.NDArray[np.float64]) -> tuple[npt.NDArray[np.bo
     return ~np.any(nans[~manyNan], axis=0), np.flatnonzero(manyNan)
 
 # --------------------------------------------------------------
+def getShotsInLimits(
+        keys: list[str],
+        columns: npt.NDArray[np.float64],
+        pvLimits: dict[str, tuple[float, float]]) -> tuple[npt.NDArray[np.bool_], npt.NDArray[np.int64]]:
+    """
+    Shots with the values of the PVs within their limits,
+    minimal value <= value <= maximal value; NaN values are outside the limits
+
+    keys: PV names
+    columns: values (one row per PV, one column per shot)
+    pvLimits: PV name -> (minimal value, maximal value) [PV units],
+        -np.inf / np.inf for no limit
+
+    return: mask of the shots within the limits, number of shots outside the limits per PV in pvLimits
+    """
+    inLimits = np.ones(shape=(columns.shape[1]), dtype=np.bool_)
+    nOut = np.zeros(shape=(len(pvLimits)), dtype=np.int64)
+    for i, (key, (minValue, maxValue)) in enumerate(pvLimits.items()):
+        if (key not in keys):
+            raise KeyError(f"{key}: PV with limits not among the PVs read")
+        values = columns[keys.index(key)]
+        out = ~((values >= minValue) & (values <= maxValue))
+        nOut[i] = np.sum(out)
+        inLimits &= ~out
+    return inLimits, nOut
+
+# --------------------------------------------------------------
 def getNonZeroShots(columns: npt.NDArray[np.float64]) -> npt.NDArray[np.bool_]:
     """
     Shots without a zero value in any of the PVs (e.g. PMT DAQ dropouts)
@@ -151,7 +180,8 @@ def processRun(
         minRelStdDev: float,
         qLow: float,
         qHigh: float,
-        threshold: float) -> None:
+        threshold: float,
+        pvLimits: dict[str, tuple[float, float]]) -> None:
     # ------------------------------------------------------
     # Steering CSV, all files
     outFile = open(pathToOutFile, "w", newline="")
@@ -206,6 +236,21 @@ def processRun(
         bpmYs = bpmYs[nanFree]
         quadGrads = quadGrads[nanFree]
         steerXcor = steerXcor[nanFree]
+
+        # ------------------------------------------------------
+        # Shots with a PV outside its limits
+        inLimits, nOut = getShotsInLimits(keys, columns, pvLimits)
+        for i, (key, (minValue, maxValue)) in enumerate(pvLimits.items()):
+            print(f"{key}: [{minValue}, {maxValue}], {nOut[i]} shots outside")
+        print(f"{len(indices)} shots, {np.sum(~inLimits)} outside the PV limits thrown away")
+        if (np.sum(inLimits) == 0):
+            raise RuntimeError(f"{filePath}: no shots within the PV limits")
+        indices = indices[inLimits]
+        columns = columns[:,inLimits]
+        bpmXs = bpmXs[inLimits]
+        bpmYs = bpmYs[inLimits]
+        quadGrads = quadGrads[inLimits]
+        steerXcor = steerXcor[inLimits]
 
         # ------------------------------------------------------
         # PVs changing over the file
@@ -299,4 +344,5 @@ if __name__ == "__main__":
                minRelStdDev = 1e-9,
                qLow = 0.05,
                qHigh = 0.95,
-               threshold = 5)
+               threshold = 5,
+               pvLimits = {"BPMS_LI20_3156_TMIT": (1e9, np.inf)})
