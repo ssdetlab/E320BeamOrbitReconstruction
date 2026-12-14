@@ -19,7 +19,9 @@ from SplitSteeringSampleRun import splitSteeringConditions
 # nonBSA_List_S20Magnets lists are taken at the common shots, and the PVs
 # that do not change over the file are dropped. The shots are split into
 # steering conditions with the BPM0 grid procedure (splitSteeringConditions),
-# shots outside the conditions are dropped. Per condition, the shots with
+# shots outside the conditions are dropped. Before the split, the shots with
+# a NaN in any of the PVs read are thrown away (PVs that are NaN in all the
+# shots of the file are not checked). Per condition, the shots with
 # a zero reading of a PMT (PMT_ PVs, DAQ dropouts) are thrown away. Then,
 # per changing per-shot PV v (BSA_List_S20), with the mean m_v and the
 # standard deviation s_v of the remaining shots between the qLow and qHigh
@@ -80,6 +82,21 @@ def getChangingColumns(
         if (np.isfinite(mean) and np.isfinite(stdDev) and stdDev > minRelStdDev * np.abs(mean)):
             changing.append(i)
     return np.array(changing, dtype=np.int64)
+
+# --------------------------------------------------------------
+def getNanFreeShots(columns: npt.NDArray[np.float64]) -> tuple[npt.NDArray[np.bool_], npt.NDArray[np.int64]]:
+    """
+    Shots without a NaN value in any of the PVs, PVs that are NaN in all
+    the shots are not checked
+
+    columns: values (one row per PV, one column per shot)
+
+    return: mask of the shots without a NaN value, indices of the PVs
+        that are NaN in all the shots
+    """
+    nans = np.isnan(columns)
+    allNan = np.all(nans, axis=1)
+    return ~np.any(nans[~allNan], axis=0), np.flatnonzero(allNan)
 
 # --------------------------------------------------------------
 def getNonZeroShots(columns: npt.NDArray[np.float64]) -> npt.NDArray[np.bool_]:
@@ -152,7 +169,7 @@ def processRun(
         bsa = scalars.value["BSA_List_S20"]
         magnets = scalars.value["nonBSA_List_S20Magnets"]
 
-        steerXcor = magnets["LI20_XCOR_3116_BACT"][indices]
+        steerXcor = np.array(magnets["LI20_XCOR_3116_BACT"][indices], dtype=np.float64)
 
         bpmXs = np.array([
             bsa["BPMS_LI20_3156_X"][indices],
@@ -170,9 +187,28 @@ def processRun(
             np.abs(magnets["LI20_LGPS_3261_BACT"][indices]),
             np.abs(magnets["LI20_LGPS_3091_BACT"][indices])], dtype=np.float64).transpose() * 1e-1
 
+        keys, columns, perShot = getScalarColumns(scalars, indices)
+
+        # ------------------------------------------------------
+        # Shots with a NaN in any of the PVs read; the PVs of the steering
+        # CSV are always checked, the other PVs unless they are NaN in all the shots
+        nanFree, allNan = getNanFreeShots(columns)
+        for i in allNan:
+            print(f"{keys[i]}: NaN in all the shots, not checked for NaNs")
+        steeringColumns = np.concatenate([bpmXs, bpmYs, quadGrads, steerXcor[:,None]], axis=1).transpose()
+        nanFree &= ~np.any(np.isnan(steeringColumns), axis=0)
+        print(f"{len(indices)} shots, {np.sum(~nanFree)} with a NaN thrown away")
+        if (np.sum(nanFree) == 0):
+            raise RuntimeError(f"{filePath}: no shots without a NaN")
+        indices = indices[nanFree]
+        columns = columns[:,nanFree]
+        bpmXs = bpmXs[nanFree]
+        bpmYs = bpmYs[nanFree]
+        quadGrads = quadGrads[nanFree]
+        steerXcor = steerXcor[nanFree]
+
         # ------------------------------------------------------
         # PVs changing over the file
-        keys, columns, perShot = getScalarColumns(scalars, indices)
         changing = getChangingColumns(columns, minRelStdDev)
         keys = [keys[i] for i in changing]
         columns = columns[changing]
