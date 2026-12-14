@@ -95,8 +95,8 @@ def getNanFreeShots(columns: npt.NDArray[np.float64]) -> tuple[npt.NDArray[np.bo
         that are NaN in all the shots
     """
     nans = np.isnan(columns)
-    allNan = np.all(nans, axis=1)
-    return ~np.any(nans[~allNan], axis=0), np.flatnonzero(allNan)
+    manyNan = np.sum(nans, axis=1) > nans.shape[1] * 0.1
+    return ~np.any(nans[~manyNan], axis=0), np.flatnonzero(manyNan)
 
 # --------------------------------------------------------------
 def getNonZeroShots(columns: npt.NDArray[np.float64]) -> npt.NDArray[np.bool_]:
@@ -276,21 +276,22 @@ def processRun(
     print(f"Output: {pathToOutFile}")
 
 if __name__ == "__main__":
+    # ------------------------------------------------------
     # FACET-II files
     pathsToInFiles = [
-        "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/BEAMPHYS_14066/BEAMPHYS_14066.mat",
-        # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/BEAMPHYS_14067/BEAMPHYS_14067.mat",
-        # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/BEAMPHYS_14068/BEAMPHYS_14068.mat",
-        # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/BEAMPHYS_18565/BEAMPHYS_18565.mat",
-        # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/BEAMPHYS_18651/BEAMPHYS_18651.mat",
-        # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/BEAMPHYS_18652/BEAMPHYS_18652.mat",
-        # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/E320_17564/E320_17564.mat",
-        # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/E320_17659/E320_17659.mat",
-        # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/E320_17774/E320_17774.mat",
-        # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/E320_17962/E320_17962.mat",
-        # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/E320_17967/E320_17967.mat",
-        # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/E320_17995/E320_17995.mat",
-        ]
+            # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/BEAMPHYS_14066/BEAMPHYS_14066.mat",
+            # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/BEAMPHYS_14067/BEAMPHYS_14067.mat",
+            # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/BEAMPHYS_14068/BEAMPHYS_14068.mat",
+            # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/BEAMPHYS_18565/BEAMPHYS_18565.mat",
+            "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/BEAMPHYS_18651/BEAMPHYS_18651.mat",
+            "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/BEAMPHYS_18652/BEAMPHYS_18652.mat",
+            # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/E320_17564/E320_17564.mat",
+            # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/E320_17659/E320_17659.mat",
+            # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/E320_17774/E320_17774.mat",
+            # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/E320_17962/E320_17962.mat",
+            # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/E320_17967/E320_17967.mat",
+            # "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/E320_17995/E320_17995.mat",
+            ]
 
     processRun(pathsToInFiles = pathsToInFiles,
                pathToOutFile = "outFile.csv",
