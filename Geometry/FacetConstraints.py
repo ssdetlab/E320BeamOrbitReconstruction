@@ -54,6 +54,19 @@ class FacetConstraints:
     # bpm2ResolutionEstShort = 15.06 * 1e-6
     # bpm3ResolutionEstShort = 14.02 * 1e-6
 
+    # EPICS offsets (BBA and orbit offsets) added to the raw BPM readings
+    # in the production runs [m]; there are no offset PVs in the EPICS
+    # frames, the CSV runs read the offsets per shot
+    bpm0OffsetLong = 0.0
+    bpm1OffsetLong = 0.0
+    bpm2OffsetLong = 0.0
+    bpm3OffsetLong = 0.0
+
+    bpm0OffsetShort = 0.0
+    bpm1OffsetShort = 0.0
+    bpm2OffsetShort = 0.0
+    bpm3OffsetShort = 0.0
+
     # Estimated resolution of the BPMs [m]
     # SM scan, steering, average over steerings
     bpm0ResolutionEstLong = 4.41 * 1e-6

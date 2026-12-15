@@ -74,10 +74,18 @@ def processRun(pathToInFile: str) -> None:
     bpmXs = np.zeros(shape=(nShots, 4), dtype=float)
     bpmYs = np.zeros(shape=(nShots, 4), dtype=float)
     quadGrads = np.zeros(shape=(nShots, 3), dtype=float)
+    bpmOffsetXs = np.zeros(shape=(nShots, 4), dtype=float)
+    bpmOffsetYs = np.zeros(shape=(nShots, 4), dtype=float)
     for idx,row in enumerate(dataReader):
-        bpmXs[idx,:] = np.array([row[0], row[1], row[2], row[3]], dtype=float)
-        bpmYs[idx,:] = np.array([row[4], row[5], row[6], row[7]], dtype=float)
+        if (len(row) < 19):
+            raise RuntimeError(f"{pathToInFile}: shot {idx} has {len(row)} columns, the BPM offsets (columns 12-19) are missing")
         quadGrads[idx,:] = np.array([row[8], row[9], row[10]], dtype=float)
+        # EPICS offsets added to the raw BPM readings [m]
+        bpmOffsetXs[idx,:] = np.array([row[11], row[12], row[13], row[14]], dtype=float)
+        bpmOffsetYs[idx,:] = np.array([row[15], row[16], row[17], row[18]], dtype=float)
+        # Raw BPM readings
+        bpmXs[idx,:] = np.array([row[0], row[1], row[2], row[3]], dtype=float) - bpmOffsetXs[idx,:]
+        bpmYs[idx,:] = np.array([row[4], row[5], row[6], row[7]], dtype=float) - bpmOffsetYs[idx,:]
 
     # ------------------------------------------------------
     conditions = splitSteeringConditions(bpmXs[:,0], bpmYs[:,0])
@@ -91,19 +99,9 @@ def processRun(pathToInFile: str) -> None:
         filePath = "condition-" + str(c) + ".csv"
         outFile = open(filePath, "w", newline="")
         writer = csv.writer(outFile, delimiter=",", quotechar="|", quoting=csv.QUOTE_MINIMAL)
+        # Rows as read: BPM readings with the EPICS offsets, quad gradients, BPM offsets
         for shot in shots:
-            writer.writerow([
-                bpmXs[shot, 0], 
-                bpmXs[shot, 1], 
-                bpmXs[shot, 2], 
-                bpmXs[shot, 3], 
-                bpmYs[shot, 0], 
-                bpmYs[shot, 1], 
-                bpmYs[shot, 2], 
-                bpmYs[shot, 3], 
-                quadGrads[shot, 0], 
-                quadGrads[shot, 1], 
-                quadGrads[shot, 2]])
+            writer.writerow(dataReader[shot])
         
 if __name__ == "__main__":
     pathToInFile = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"

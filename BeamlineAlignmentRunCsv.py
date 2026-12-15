@@ -26,10 +26,18 @@ def processRun(inFilePath, outFilePath):
     bpmXs = np.zeros(shape=(nShots, 4), dtype=float)
     bpmYs = np.zeros(shape=(nShots, 4), dtype=float)
     quadGrads = np.zeros(shape=(nShots, 3), dtype=float)
+    bpmOffsetXs = np.zeros(shape=(nShots, 4), dtype=float)
+    bpmOffsetYs = np.zeros(shape=(nShots, 4), dtype=float)
     for idx,row in enumerate(dataReader):
-        bpmXs[idx,:] = np.array([row[0], row[1], row[2], row[3]], dtype=float)
-        bpmYs[idx,:] = np.array([row[4], row[5], row[6], row[7]], dtype=float)
+        if (len(row) < 19):
+            raise RuntimeError(f"{inFilePath}: shot {idx} has {len(row)} columns, the BPM offsets (columns 12-19) are missing")
         quadGrads[idx,:] = np.array([row[8], row[9], row[10]], dtype=float)
+        # EPICS offsets added to the raw BPM readings [m]
+        bpmOffsetXs[idx,:] = np.array([row[11], row[12], row[13], row[14]], dtype=float)
+        bpmOffsetYs[idx,:] = np.array([row[15], row[16], row[17], row[18]], dtype=float)
+        # Raw BPM readings
+        bpmXs[idx,:] = np.array([row[0], row[1], row[2], row[3]], dtype=float) - bpmOffsetXs[idx,:]
+        bpmYs[idx,:] = np.array([row[4], row[5], row[6], row[7]], dtype=float) - bpmOffsetYs[idx,:]
     
     # ------------------------------------------------------
     quadSigmaConstraintShift = FacetConstraints.quadSurveySigmaShift
@@ -181,7 +189,7 @@ def processRun(inFilePath, outFilePath):
         magnets = np.array([row[8], row[9], row[10]], dtype=float)
         quadGrads.append(magnets)
     
-        measX = np.array([row[0], row[1], row[2], row[3]], dtype=float)
+        measX = np.array([row[0], row[1], row[2], row[3]], dtype=float) - bpmOffsetXs[eventId,:]
         errsX = np.array(
                 [FacetConstraints.bpm0ResolutionEstShort, 
                  FacetConstraints.bpm1ResolutionEstShort, 
@@ -190,7 +198,7 @@ def processRun(inFilePath, outFilePath):
         bpmShotsX.append(measX)
         bpmErrsX.append(errsX)
     
-        measY = np.array([row[4], row[5], row[6], row[7]], dtype=float)
+        measY = np.array([row[4], row[5], row[6], row[7]], dtype=float) - bpmOffsetYs[eventId,:]
         errsY = np.array(
                 [FacetConstraints.bpm0ResolutionEstLong, 
                  FacetConstraints.bpm1ResolutionEstLong, 
@@ -199,7 +207,7 @@ def processRun(inFilePath, outFilePath):
         bpmShotsY.append(measY)
         bpmErrsY.append(errsY)
 
-        meanBpm0BeamPos += np.array((row[0], row[4]), dtype=np.float64)
+        meanBpm0BeamPos += np.array((measX[0], measY[0]), dtype=np.float64)
     meanBpm0BeamPos /= len(dataReader)
     
     quadGrads = np.array(quadGrads, dtype=np.float64)

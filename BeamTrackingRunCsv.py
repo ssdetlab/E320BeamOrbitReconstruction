@@ -28,10 +28,18 @@ nShots = len(dataReader)
 bpmXs = np.zeros(shape=(nShots, 4), dtype=float)
 bpmYs = np.zeros(shape=(nShots, 4), dtype=float)
 quadGrads = np.zeros(shape=(nShots, 3), dtype=float)
+bpmOffsetXs = np.zeros(shape=(nShots, 4), dtype=float)
+bpmOffsetYs = np.zeros(shape=(nShots, 4), dtype=float)
 for idx,row in enumerate(dataReader):
-    bpmXs[idx,:] = np.array([row[0], row[1], row[2], row[3]], dtype=float)
-    bpmYs[idx,:] = np.array([row[4], row[5], row[6], row[7]], dtype=float)
+    if (len(row) < 19):
+        raise RuntimeError(f"{inFilePath}: shot {idx} has {len(row)} columns, the BPM offsets (columns 12-19) are missing")
     quadGrads[idx,:] = np.array([row[8], row[9], row[10]], dtype=float)
+    # EPICS offsets added to the raw BPM readings [m]
+    bpmOffsetXs[idx,:] = np.array([row[11], row[12], row[13], row[14]], dtype=float)
+    bpmOffsetYs[idx,:] = np.array([row[15], row[16], row[17], row[18]], dtype=float)
+    # Raw BPM readings
+    bpmXs[idx,:] = np.array([row[0], row[1], row[2], row[3]], dtype=float) - bpmOffsetXs[idx,:]
+    bpmYs[idx,:] = np.array([row[4], row[5], row[6], row[7]], dtype=float) - bpmOffsetYs[idx,:]
 
 print(bpmXs)
 print(quadGrads)
@@ -166,8 +174,8 @@ beamWriterCfg.bpmPositions = np.array(
 beamWriter = RootOrbitFitWriter(beamWriterCfg)
 
 for eventId,row in enumerate(dataReader):
-    bpmMeasX = np.array([row[0], row[1], row[2], row[3]], dtype=float)
-    bpmMeasY = np.array([row[4], row[5], row[6], row[7]], dtype=float)
+    bpmMeasX = np.array([row[0], row[1], row[2], row[3]], dtype=float) - bpmOffsetXs[eventId,:]
+    bpmMeasY = np.array([row[4], row[5], row[6], row[7]], dtype=float) - bpmOffsetYs[eventId,:]
     magnets = np.array([row[8], row[9], row[10]], dtype=float)
 
     bpmErrsX = np.array(

@@ -241,8 +241,14 @@ def processRun(
     meanX = 0
     meanY = 0
     for eventId,row in enumerate(dataReader):
-        bpmMeasX = np.array([row[0], row[1], row[2], row[3]], dtype=float)
-        bpmMeasY = np.array([row[4], row[5], row[6], row[7]], dtype=float)
+        if (len(row) < 19):
+            raise RuntimeError(f"{pathToInFile}: shot {eventId} has {len(row)} columns, the BPM offsets (columns 12-19) are missing")
+        # EPICS offsets added to the raw BPM readings [m]
+        bpmOffsetX = np.array([row[11], row[12], row[13], row[14]], dtype=float)
+        bpmOffsetY = np.array([row[15], row[16], row[17], row[18]], dtype=float)
+        # Raw BPM readings
+        bpmMeasX = np.array([row[0], row[1], row[2], row[3]], dtype=float) - bpmOffsetX
+        bpmMeasY = np.array([row[4], row[5], row[6], row[7]], dtype=float) - bpmOffsetY
         magnets = np.array([row[8], row[9], row[10]], dtype=float)
 
         bpmErrsX = np.array(
@@ -274,8 +280,8 @@ def processRun(
         residualMapY[settingKey].append(residualsY)
         gradientMap[settingKey].append(magnets)
 
-        meanX += float(row[0])
-        meanY += float(row[4])
+        meanX += bpmMeasX[0]
+        meanY += bpmMeasY[0]
 
         if (eventId % 100 == 0):
             print(f"{eventId}")
