@@ -10,6 +10,8 @@ class BPMMeasurement:
         """
         # Simulated measurement
         self.measurement = np.zeros(shape=(2), dtype=float)
+        # EPICS offset added to the raw reading, removed from the measurement
+        self.offset = np.zeros(shape=(2), dtype=float)
         # Measurement resolution
         self.cov = np.zeros(shape=(2, 2), dtype=float)
         # BPM geometry ID
