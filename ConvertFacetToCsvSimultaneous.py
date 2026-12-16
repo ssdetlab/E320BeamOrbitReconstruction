@@ -41,9 +41,42 @@ from ConvertFacetToCsv import getScalarColumns, getChangingColumns, getNanFreeSh
 # with an equal number of shots per setting within each steering.
 #
 # Output: the steering CSV of the reference shots and the steering CSV of
-# the steering shots (format of ConvertFacetToCsv), and, per file, the CSV
-# of all the changing PVs of the written shots (header: condition, common
-# index, PV names; condition -1 for the reference).
+# the steering shots (BPM x, BPM y, quad gradients, EPICS offsets of the
+# BPM x, EPICS offsets of the BPM y [m]), and, per file, the CSV of all the
+# changing PVs of the written shots (header: condition, common index, PV
+# names; condition -1 for the reference).
+
+# --------------------------------------------------------------
+# EPICS BPM offsets (AOFF + OFF.B from the archive) [mm]
+
+# No-steering sample (June 1 - Oct 7, 2026)
+noSteeringBpm0OffsetX = -0.149
+noSteeringBpm0OffsetY = 0.335
+
+noSteeringBpm1OffsetX = -1.000 + 1.350
+noSteeringBpm1OffsetY = -1.073
+
+noSteeringBpm2OffsetX = -1.000
+noSteeringBpm2OffsetY = 0.14
+
+noSteeringBpm3OffsetX = 0.548
+noSteeringBpm3OffsetY = 0.74
+
+# Steering sample (Oct 15, 2026); the BPM2 x offset changes (_1 -> _2)
+# in BEAMPHYS_18651, condition 4, gradient step 7
+bpm0OffsetX = -0.149
+bpm0OffsetY = 0.335
+
+bpm1OffsetX = -1.000
+bpm1OffsetY = -1.073
+
+bpm2OffsetX_1 = -0.800
+bpm2OffsetY_1 = 0.14
+bpm2OffsetX_2 = -0.800 + 0.2
+bpm2OffsetY_2 = 0.14
+
+bpm3OffsetX = 1.338
+bpm3OffsetY = -0.15
 
 # --------------------------------------------------------------
 def readFacetFile(
@@ -215,6 +248,78 @@ def getEqualShots(
     return [shot for label in settings for shot in settingShots[label][:nShots]]
 
 # --------------------------------------------------------------
+def getBpmOffsets(
+        filePath: str,
+        isReference: bool,
+        bpmXs: npt.NDArray[np.float64],
+        quadGrads: npt.NDArray[np.float64],
+        shots: npt.NDArray[np.int64]) -> npt.NDArray[np.float64]:
+    """
+    EPICS offsets of the BPM readings per written shot: the no-steering
+    offsets for the reference; for the steering sample, the BPM2 x offset
+    changes at the first shot of condition 4 (BPM0 x between 0.2 and 0.5 mm)
+    with the gradients of step 7 in BEAMPHYS_18651, all later shots of that
+    file and the shots of the other files have the changed offset; step 7
+    of condition 4 has to be among the written shots of BEAMPHYS_18651
+
+    filePath: path to the FACET-II file
+    isReference: the file belongs to the reference sample
+    bpmXs: BPM x readings [m]
+    quadGrads: quadrupole gradients [T/m]
+    shots: written shot indices, in time order
+
+    return: offsets of BPM0-BPM3 x, BPM0-BPM3 y per shot [m]
+    """
+    offsets = np.zeros(shape=(len(shots), 8), dtype=np.float64)
+    if (isReference):
+        offsets[:,:] = np.array([
+            noSteeringBpm0OffsetX,
+            noSteeringBpm1OffsetX,
+            noSteeringBpm2OffsetX,
+            noSteeringBpm3OffsetX,
+            noSteeringBpm0OffsetY,
+            noSteeringBpm1OffsetY,
+            noSteeringBpm2OffsetY,
+            noSteeringBpm3OffsetY]) * 1e-3
+        return offsets
+
+    isFirstFile = filePath.find("18651") != -1
+    hitStep7 = False
+    hitCondition4 = False
+    for i, shot in enumerate(shots):
+        if (bpmXs[shot, 0] > 0.2e-3 and bpmXs[shot, 0] < 0.5e-3):
+            hitCondition4 = True
+        isQuadGrad1 = np.abs(quadGrads[shot, 0] - 12) < 0.1
+        isQuadGrad2 = np.abs(quadGrads[shot, 1] - 17.137) < 0.1
+        isQuadGrad3 = np.abs(quadGrads[shot, 2] - 10.287) < 0.1
+        if (hitCondition4 and isQuadGrad1 and isQuadGrad2 and isQuadGrad3):
+            hitStep7 = True
+
+        if (isFirstFile and not hitStep7):
+            offsets[i,:] = np.array([
+                bpm0OffsetX,
+                bpm1OffsetX,
+                bpm2OffsetX_1,
+                bpm3OffsetX,
+                bpm0OffsetY,
+                bpm1OffsetY,
+                bpm2OffsetY_1,
+                bpm3OffsetY]) * 1e-3
+        else:
+            offsets[i,:] = np.array([
+                bpm0OffsetX,
+                bpm1OffsetX,
+                bpm2OffsetX_2,
+                bpm3OffsetX,
+                bpm0OffsetY,
+                bpm1OffsetY,
+                bpm2OffsetY_2,
+                bpm3OffsetY]) * 1e-3
+    if (isFirstFile and not hitStep7):
+        raise RuntimeError(f"{filePath}: no written shot of condition 4, step 7, the BPM2 x offset change is not placed")
+    return offsets
+
+# --------------------------------------------------------------
 def processRun(
         pathsToReferenceFiles: list[str],
         pathsToSteeringFiles: list[str],
@@ -320,13 +425,14 @@ def processRun(
         order = np.argsort(selectedShots[f])
         keptShots = np.array(selectedShots[f], dtype=np.int64)[order]
         keptConditions = np.array(selectedConditions[f], dtype=np.int64)[order]
-        writer = writers["reference"] if f < len(pathsToReferenceFiles) else writers["steering"]
+        isReference = f < len(pathsToReferenceFiles)
+        writer = writers["reference"] if isReference else writers["steering"]
 
         bpmXs = data["bpmXs"]
         bpmYs = data["bpmYs"]
         quadGrads = data["quadGrads"]
-        steerXcor = data["steerXcor"]
-        for shot in keptShots:
+        bpmOffsets = getBpmOffsets(filePath, isReference, bpmXs, quadGrads, keptShots)
+        for i, shot in enumerate(keptShots):
             writer.writerow([
                 bpmXs[shot, 0],
                 bpmXs[shot, 1],
@@ -338,8 +444,7 @@ def processRun(
                 bpmYs[shot, 3],
                 quadGrads[shot, 0],
                 quadGrads[shot, 1],
-                quadGrads[shot, 2],
-                steerXcor[shot]])
+                quadGrads[shot, 2]] + list(bpmOffsets[i]))
 
         # ------------------------------------------------------
         # All changing PVs of the file
