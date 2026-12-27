@@ -181,15 +181,25 @@ class BeamOrbit:
             self.referenceAlignmentSampleChi2Est[k] = getChi2(self.referenceAlignmentSampleShifts[k], self.referenceAlignmentCov)
 
         # Alignment samples, data: alignment sample shifts, covariance of the other 
-        # samples (leave-one-out, getAlignmentSampleCov per plane), defined for at least 3 samples
+        # samples (leave-one-out, getAlignmentSampleCov per plane) + referenceAlignmentCov 
+        # (the fit error of the current alignment is common to the shifts), 
+        # defined for at least 3 samples
         self.referenceAlignmentSampleCovPullsEst = np.zeros(shape=(nSamples, 4), dtype=np.float64)
         if (nSamples >= 3):
             for k in range(nSamples):
                 otherShifts = np.delete(self.referenceAlignmentSampleShifts, k, axis=0)
                 otherCov = getPlanesCov(
-                        getAlignmentSampleCov(otherShifts[:,0:2], orbitFitX.alignmentSampleRmsThreshold), 
-                        getAlignmentSampleCov(otherShifts[:,2:4], orbitFitY.alignmentSampleRmsThreshold))
-                self.referenceAlignmentSampleCovPullsEst[k] = getPulls(self.referenceAlignmentSampleShifts[k], otherCov)
+                        getAlignmentSampleCov(
+                            otherShifts[:,0:2], 
+                            orbitFitX.alignmentSampleRmsThreshold, 
+                            orbitFitX.alignmentOrbitCov), 
+                        getAlignmentSampleCov(
+                            otherShifts[:,2:4], 
+                            orbitFitY.alignmentSampleRmsThreshold, 
+                            orbitFitY.alignmentOrbitCov))
+                self.referenceAlignmentSampleCovPullsEst[k] = getPulls(
+                        self.referenceAlignmentSampleShifts[k], 
+                        otherCov + self.referenceAlignmentCov)
 
         # Get energy estimate
         self.energyEst = orbitFitX.energyEst

@@ -699,15 +699,19 @@ class E320Beamline(ABC):
 
         # Orbit shifts at the reference for the alignment samples 
         # with respect to the current alignment, common to all events, 
-        # and their covariance diag(RMS^2) about the current alignment 
-        # above alignmentSampleRmsThreshold samples, diag(half-range^2) otherwise
+        # and their covariance about the current alignment: second moment 
+        # minus alignmentOrbitCov above alignmentSampleRmsThreshold samples, 
+        # half-ranges otherwise, see getAlignmentSampleCov
         alignmentSampleShifts = np.zeros(shape=(nSamples, 2), dtype=float)
         alignmentSampleCov = np.zeros(shape=(2, 2), dtype=float)
         if (nSamples > 0):
             pars = self.getAlignmentPars()
             for k in range(nSamples):
                 alignmentSampleShifts[k] = orbitDer @ (self.alignmentSamples[k] - pars)
-            alignmentSampleCov = getAlignmentSampleCov(alignmentSampleShifts, self.alignmentSampleRmsThreshold)
+            alignmentSampleCov = getAlignmentSampleCov(
+                    alignmentSampleShifts, 
+                    self.alignmentSampleRmsThreshold, 
+                    alignmentOrbitCov)
 
         return BeamOrbitFitResult(
                 states, 
