@@ -19,38 +19,21 @@ from Types.BeamOrbit import BeamOrbit
 
 # ------------------------------------------------------
 inFilePath = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-              "quad_scan_data_facet/sm_quad_scan_steering/outFile.csv")
+              "quad_scan_data_facet/processed/sm_quad_scan_no_steering/outFile.csv")
 inFile = open(inFilePath)
 dataReader = list(csv.reader(inFile, delimiter=",", quotechar='|'))
-
 nShots = len(dataReader)
-
-bpmXs = np.zeros(shape=(nShots, 4), dtype=float)
-bpmYs = np.zeros(shape=(nShots, 4), dtype=float)
-quadGrads = np.zeros(shape=(nShots, 3), dtype=float)
 bpmOffsetXs = np.zeros(shape=(nShots, 4), dtype=float)
 bpmOffsetYs = np.zeros(shape=(nShots, 4), dtype=float)
 for idx,row in enumerate(dataReader):
-    if (len(row) < 19):
-        raise RuntimeError(f"{inFilePath}: shot {idx} has {len(row)} columns, the BPM offsets (columns 12-19) are missing")
-    quadGrads[idx,:] = np.array([row[8], row[9], row[10]], dtype=float)
     # EPICS offsets added to the raw BPM readings [m]
     bpmOffsetXs[idx,:] = np.array([row[11], row[12], row[13], row[14]], dtype=float)
     bpmOffsetYs[idx,:] = np.array([row[15], row[16], row[17], row[18]], dtype=float)
-    # Raw BPM readings
-    bpmXs[idx,:] = np.array([row[0], row[1], row[2], row[3]], dtype=float) - bpmOffsetXs[idx,:]
-    bpmYs[idx,:] = np.array([row[4], row[5], row[6], row[7]], dtype=float) - bpmOffsetYs[idx,:]
-
-print(bpmXs)
-print(quadGrads)
 
 # ------------------------------------------------------
-# alignmentFilePath = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-#                      "out_data/data/global_2026_data/beamline_preparations/alignment/"
-#                      "sm_no_steering_steering_response_reest_bpm_res/alignment-parameters.root")
 alignmentFilePath = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-                     "out_data/test/alignment/"
-                     "alignment-parameters.root")
+                     "out_data/data/global_2026_data/beamline_preparations/"
+                     "alignment/production_alignment_sm_no_steering/alignment-parameters.root")
 alignmentReaderCfg = E320RootBeamlineAlignmentReader.Config()
 alignmentReaderCfg.treeName = "alignment-parameters"
 alignmentReaderCfg.filePath = alignmentFilePath
@@ -216,4 +199,3 @@ for eventId,row in enumerate(dataReader):
 
     if (eventId % 100 == 0):
         print(f"{eventId}")
-
