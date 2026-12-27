@@ -44,40 +44,40 @@ class FacetConstraints:
 
     # # Estimated resolution of the BPMs [m]
     # # SM scan, no steering
-    # bpm0ResolutionEstLong = 4.91 * 1e-6
-    # bpm1ResolutionEstLong = 5.89 * 1e-6
-    # bpm2ResolutionEstLong = 14.12 * 1e-6
-    # bpm3ResolutionEstLong = 13.86 * 1e-6
+    # bpm0ResolutionEstLong = 5.13 * 1e-6
+    # bpm1ResolutionEstLong = 6.06 * 1e-6
+    # bpm2ResolutionEstLong = 14.25 * 1e-6
+    # bpm3ResolutionEstLong = 13.75 * 1e-6
 
-    # bpm0ResolutionEstShort = 4.91 * 1e-6
-    # bpm1ResolutionEstShort = 6.45 * 1e-6
-    # bpm2ResolutionEstShort = 15.06 * 1e-6
-    # bpm3ResolutionEstShort = 14.02 * 1e-6
+    # bpm0ResolutionEstShort = 5.13 * 1e-6
+    # bpm1ResolutionEstShort = 7.54 * 1e-6
+    # bpm2ResolutionEstShort = 14.36 * 1e-6
+    # bpm3ResolutionEstShort = 13.70 * 1e-6
+
+    # Estimated resolution of the BPMs [m]
+    # SM scan, steering, average over steerings
+    bpm0ResolutionEstLong = 4.27 * 1e-6
+    bpm1ResolutionEstLong = 6.15 * 1e-6
+    bpm2ResolutionEstLong = 10.39 * 1e-6
+    bpm3ResolutionEstLong = 7.81 * 1e-6
+
+    bpm0ResolutionEstShort = 11.48 * 1e-6
+    bpm1ResolutionEstShort = 6.37 * 1e-6
+    bpm2ResolutionEstShort = 10.49 * 1e-6
+    bpm3ResolutionEstShort = 7.59 * 1e-6
 
     # EPICS offsets (BBA and orbit offsets) added to the raw BPM readings
     # in the production runs [m]; there are no offset PVs in the EPICS
     # frames, the CSV runs read the offsets per shot
-    bpm0OffsetLong = 0.0
-    bpm1OffsetLong = 0.0
-    bpm2OffsetLong = 0.0
-    bpm3OffsetLong = 0.0
+    bpm0OffsetLong = 0.335 * 1e-3
+    bpm1OffsetLong = -1.073 * 1e-3
+    bpm2OffsetLong = 0.14 * 1e-3
+    bpm3OffsetLong = 0.74 * 1e-3
 
-    bpm0OffsetShort = 0.0
-    bpm1OffsetShort = 0.0
-    bpm2OffsetShort = 0.0
-    bpm3OffsetShort = 0.0
-
-    # Estimated resolution of the BPMs [m]
-    # SM scan, steering, average over steerings
-    bpm0ResolutionEstLong = 4.41 * 1e-6
-    bpm1ResolutionEstLong = 6.10 * 1e-6
-    bpm2ResolutionEstLong = 10.34 * 1e-6
-    bpm3ResolutionEstLong = 7.96 * 1e-6
-
-    bpm0ResolutionEstShort = 10.04 * 1e-6
-    bpm1ResolutionEstShort = 6.78 * 1e-6
-    bpm2ResolutionEstShort = 10.10 * 1e-6
-    bpm3ResolutionEstShort = 7.96 * 1e-6
+    bpm0OffsetShort = -0.149 * 1e-3
+    bpm1OffsetShort = (-1.000 + 1.350) * 1e-3
+    bpm2OffsetShort = -1.000 * 1e-3
+    bpm3OffsetShort = 0.548 * 1e-3
 
     # Parameters of the quads
     quad0CenterPrimary = 1990.925
@@ -149,12 +149,12 @@ class FacetConstraints:
     # at the reference [m^2, m rad; m rad, rad^2] (setGradientSystematicCov, 
     # 0 -> no contribution; estimate with GradientSystematicEstimationRunCsv.py)
     gradientSystematicCovLong = [
-        [2.501171e-11, -1.181326e-11],
-        [-1.181326e-11, 1.489532e-11],
+        [2.633088e-11, -1.269144e-11],
+        [-1.269144e-11, 1.290686e-11],
     ]
     gradientSystematicCovShort = [
-        [5.702693e-11, -2.797615e-11],
-        [-2.797615e-11, 2.807198e-11],
+        [4.022629e-11, -2.848437e-11],
+        [-2.848437e-11, 2.278256e-11],
     ]
 
     # Beam bunch parameters at the reference: spot size [m], 
@@ -172,4 +172,4 @@ class FacetConstraints:
     # diag(RMS^2) of the sample shifts about the current alignment 
     # for more than alignmentSampleRmsThreshold samples, 
     # diag(half-range^2) otherwise (setAlignmentSampleRmsThreshold)
-    alignmentSampleRmsThreshold = 10
+    alignmentSampleRmsThreshold = 100
