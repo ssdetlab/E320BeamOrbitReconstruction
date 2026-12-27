@@ -19,8 +19,6 @@ def getAlignmentSampleCov(shifts: npt.NDArray[np.float64], rmsThreshold: int) ->
     return: covariance (full matrix, PSD)
     """
     moment = shifts.T @ shifts / len(shifts)
-    # print(f"SHIFTS: {shifts}")
-    # print(f"AAAA {np.sqrt(np.diag(moment)) * 1e3}")
     if (len(shifts) > rmsThreshold):
         return moment
 
