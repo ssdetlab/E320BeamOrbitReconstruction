@@ -311,12 +311,13 @@ def processRun(inFilePath, outFilePath):
 
 if __name__ == "__main__":
     inFilePath = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-                  "quad_scan_data_facet/sm_quad_scan_no_steering/outFile.csv")
+                  "quad_scan_data_facet/processed/sm_quad_scan_no_steering/outFile.csv")
     outFilePath = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
                    "out_data/alignment-parameters.root")
     processRun(inFilePath, outFilePath)
 
-    # inDir = "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/sm_quad_scan_steering_split"
+    # inDir = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
+    #          "quad_scan_data_facet/processed/sm_quad_scan_steering_split")
     # inPaths = Path(inDir).rglob('*.csv')
     # for i,path in enumerate(inPaths):
     #     strPath = str(path)
