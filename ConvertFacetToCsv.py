@@ -173,6 +173,37 @@ def getCleanShots(
     return keep, nCut
 
 # --------------------------------------------------------------
+# EPICS BPM offsets
+
+# # No-steering sample
+# bpm0OffsetX = -0.149
+# bpm0OffsetY = 0.335
+# 
+# bpm1OffsetX = -1.000 + 1.350
+# bpm1OffsetY = -1.073
+# 
+# bpm2OffsetX = -1.000
+# bpm2OffsetY = 0.14
+# 
+# bpm3OffsetX = 0.548
+# bpm3OffsetY = 0.74
+
+# Steering sample
+bpm0OffsetX = -0.149
+bpm0OffsetY = 0.335
+
+bpm1OffsetX = -1.000
+bpm1OffsetY = -1.073
+
+bpm2OffsetX_1 = -0.800
+bpm2OffsetY_1 = 0.14
+bpm2OffsetX_2 = -0.800 + 0.2
+bpm2OffsetY_2 = 0.14
+
+bpm3OffsetX = 1.338
+bpm3OffsetY = -0.15
+
+# --------------------------------------------------------------
 def processRun(
         pathsToInFiles: list[str],
         pathToOutFile: str,
@@ -288,20 +319,65 @@ def processRun(
         keptConditions = np.concatenate(keptConditions)
 
         # ------------------------------------------------------
+        isFirstFile = filePath.find("18651") != -1
+        hitStep7 = False
+        hitCondition4 = False
         for shot in keptShots:
-            writer.writerow([
-                bpmXs[shot, 0],
-                bpmXs[shot, 1],
-                bpmXs[shot, 2],
-                bpmXs[shot, 3],
-                bpmYs[shot, 0],
-                bpmYs[shot, 1],
-                bpmYs[shot, 2],
-                bpmYs[shot, 3],
-                quadGrads[shot, 0],
-                quadGrads[shot, 1],
-                quadGrads[shot, 2],
-                steerXcor[shot]])
+            if (bpmXs[shot, 0] > 0.2e-3 and bpmXs[shot, 0] < 0.5e-3):
+                hitCondition4 = True
+            isQuadGrad1 = np.abs(quadGrads[shot, 0] - 12) < 0.1
+            isQuadGrad2 = np.abs(quadGrads[shot, 1] - 17.137) < 0.1
+            isQuadGrad3 = np.abs(quadGrads[shot, 2] - 10.287) < 0.1
+            if (hitCondition4 and isQuadGrad1 and isQuadGrad2 and isQuadGrad3):
+                hitStep7 = True
+
+            if (isFirstFile and not hitStep7):
+                writer.writerow([
+                    bpmXs[shot, 0],
+                    bpmXs[shot, 1],
+                    bpmXs[shot, 2],
+                    bpmXs[shot, 3],
+                    bpmYs[shot, 0],
+                    bpmYs[shot, 1],
+                    bpmYs[shot, 2],
+                    bpmYs[shot, 3],
+                    quadGrads[shot, 0],
+                    quadGrads[shot, 1],
+                    quadGrads[shot, 2],
+                    bpm0OffsetX * 1e-3,
+                    bpm1OffsetX * 1e-3,
+                    bpm2OffsetX_1 * 1e-3,
+                    bpm3OffsetX * 1e-3,
+                    bpm0OffsetY * 1e-3,
+                    bpm1OffsetY * 1e-3,
+                    bpm2OffsetY_1 * 1e-3,
+                    bpm3OffsetY * 1e-3])
+            else: 
+                # print(f"HIT THE BPM OFFSET AT SHOT {shot}")
+                # print(f"IS COND 4 {hitCondition4}")
+                # print(f"IS STEP 7 {hitStep7}")
+                # print(f"IS FIRST FILE {isFirstFile}")
+                # input()
+                writer.writerow([
+                    bpmXs[shot, 0],
+                    bpmXs[shot, 1],
+                    bpmXs[shot, 2],
+                    bpmXs[shot, 3],
+                    bpmYs[shot, 0],
+                    bpmYs[shot, 1],
+                    bpmYs[shot, 2],
+                    bpmYs[shot, 3],
+                    quadGrads[shot, 0],
+                    quadGrads[shot, 1],
+                    quadGrads[shot, 2],
+                    bpm0OffsetX * 1e-3,
+                    bpm1OffsetX * 1e-3,
+                    bpm2OffsetX_2 * 1e-3,
+                    bpm3OffsetX * 1e-3,
+                    bpm0OffsetY * 1e-3,
+                    bpm1OffsetY * 1e-3,
+                    bpm2OffsetY_2 * 1e-3,
+                    bpm3OffsetY * 1e-3])
 
         # ------------------------------------------------------
         # All changing PVs of the file
@@ -345,4 +421,4 @@ if __name__ == "__main__":
                qLow = 0.05,
                qHigh = 0.95,
                threshold = 5,
-               pvLimits = {"BPMS_LI20_3156_TMIT": (1e9, np.inf)})
+               pvLimits = {"TORO_LI20_1988_TMIT": (1e9, np.inf)})

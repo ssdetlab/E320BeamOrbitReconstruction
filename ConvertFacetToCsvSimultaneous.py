@@ -468,11 +468,11 @@ if __name__ == "__main__":
     # ------------------------------------------------------
     # FACET-II files
     pathsToReferenceFiles = [
-            # no-steering scan
+            "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/raw/BEAMPHYS_18565/BEAMPHYS_18565.mat",
             ]
     pathsToSteeringFiles = [
-            "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/BEAMPHYS_18651/BEAMPHYS_18651.mat",
-            "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/BEAMPHYS_18652/BEAMPHYS_18652.mat",
+            "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/raw/BEAMPHYS_18651/BEAMPHYS_18651.mat",
+            "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/raw/BEAMPHYS_18652/BEAMPHYS_18652.mat",
             ]
 
     processRun(pathsToReferenceFiles = pathsToReferenceFiles,
