@@ -3,24 +3,38 @@ import numpy.typing as npt
 
 from Types.BeamState import BeamState
 
-def getAlignmentSampleCov(shifts: npt.NDArray[np.float64], rmsThreshold: int) -> npt.NDArray[np.float64]:
+def getAlignmentSampleCov(
+        shifts: npt.NDArray[np.float64], 
+        rmsThreshold: int, 
+        alignmentOrbitCov: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
     """
     Covariance of the orbit shifts for the alignment samples, 
     about the current alignment (shift = 0): 
     for more than rmsThreshold samples the second moment matrix 
-    of the shifts, mean over the samples of shift shift^T, 
-    otherwise the half-ranges of the shifts as the widths with 
-    the correlations of the second moment matrix
+    of the shifts, mean over the samples of shift shift^T, minus 
+    alignmentOrbitCov, otherwise the half-ranges of the shifts as 
+    the widths with the correlations of the second moment matrix. 
+    The shifts are taken with respect to the current alignment, 
+    so its fit uncertainty, common to all samples, enters the second 
+    moment additively; it is accounted for separately by alignmentOrbitCov 
+    and is subtracted here. The fit uncertainties of the samples 
+    stay in the covariance. The common fit error of the current 
+    alignment cancels in the half-ranges, no subtraction there
 
     shifts: shifts with respect to the current alignment, 
         one row per sample (at least one)
     rmsThreshold: number of samples above which the second moment is used
+    alignmentOrbitCov: orbit covariance from the fit uncertainty 
+        of the current alignment
 
-    return: covariance (full matrix, PSD)
+    return: covariance (full matrix, PSD: negative eigenvalues 
+        of the difference are set to zero)
     """
     moment = shifts.T @ shifts / len(shifts)
     if (len(shifts) > rmsThreshold):
-        return moment
+        cov = moment - alignmentOrbitCov
+        eigVals, eigVecs = np.linalg.eigh(0.5 * (cov + cov.T))
+        return eigVecs @ np.diag(np.clip(eigVals, 0.0, None)) @ eigVecs.T
 
     width = 0.5 * (np.max(shifts, axis=0) - np.min(shifts, axis=0))
     rms = np.sqrt(np.diagonal(moment))
@@ -68,7 +82,8 @@ class BeamOrbitFitResult:
         self.alignmentSampleShifts = alignmentSampleShifts
 
         # (x, x') covariance at the reference from the alignment samples, 
-        # diag(RMS^2) or diag(half-range^2), see getAlignmentSampleCov [m, rad]
+        # second moment minus alignmentOrbitCov or half-ranges, 
+        # see getAlignmentSampleCov [m, rad]
         self.alignmentSampleCov = alignmentSampleCov
 
         # Number of alignment samples above which the RMS is used
