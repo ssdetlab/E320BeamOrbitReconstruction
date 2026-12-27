@@ -1,6 +1,7 @@
 import ROOT
 
 import numpy as np
+from numpy._core.multiarray import dtype
 import numpy.typing as npt
 
 class E320RootBeamlineAlignmentReader:
@@ -113,6 +114,10 @@ class E320RootBeamlineAlignmentReader:
 
         # -------------------------------------------------------------
         # Members
+
+        # Mean BPM0 hits position [mm]
+        meanBpm0BeamPos = getattr(self.tree, "meanBpm0BeamPos")
+        self.meanBpm0BeamPos = np.array((meanBpm0BeamPos.X(), meanBpm0BeamPos.Y()), dtype=float)
 
         # BPM positions [m]
         self.bpmPositions = [
@@ -289,6 +294,14 @@ class E320RootBeamlineAlignmentReader:
             pars[4 + i] = self.quadPositions[i][0]
             pars[7 + i] = self.quadTilts[i][0]
         return pars
+
+    def getSteeringCondition(self) -> npt.NDArray[np.float64]:
+        """
+        Get the BPM0 mean beam position of the alignment sample
+
+        return: [x, y] mean position [m]
+        """
+        return self.meanBpm0BeamPos
 
     def getAlignmentParsLong(self) -> npt.NDArray[np.float64]:
         """
