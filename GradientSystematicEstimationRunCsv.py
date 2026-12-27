@@ -414,10 +414,10 @@ def processRun(
 
 if __name__ == "__main__":
     pathToInFile = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-                    "quad_scan_data_facet/sm_quad_scan_steering/outFile.csv")
+                    "quad_scan_data_facet/processed/sm_quad_scan_steering/outFile.csv")
 
     processRun(pathToInFile = pathToInFile,
-               plane = "Long", 
+               plane = "Short", 
                gradientResolution = 1e-3, 
                minShotsPerSetting = 10, 
                minSettings = 5)
