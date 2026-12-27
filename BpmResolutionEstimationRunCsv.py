@@ -356,24 +356,24 @@ def processRun(
 
 if __name__ == "__main__":
     pathToInFile = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-                    "quad_scan_data_facet/sm_quad_scan_no_steering/outFile.csv")
-    # pathToAlignmentData = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
-    #                        "out_data/data/global_2026_data/beamline_preparations/alignment/"
-    #                        "sm_no_steering_est_bpm_res_steering_response/alignment-parameters.root")
-    # 
-    pathToAlignmentData = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/out_data/data/global_2026_data/beamline_preparations/alignment/initial_alignment_sm_no_steering/alignment-parameters.root")
-
+                    "quad_scan_data_facet/processed/sm_quad_scan_no_steering/outFile.csv")
+    pathToAlignmentData = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
+                           "out_data/data/global_2026_data/beamline_preparations/"
+                           "alignment/initial_alignment_sm_no_steering/alignment-parameters.root")
     processRun(pathToInFile = pathToInFile,
                pathToAlignmentData = pathToAlignmentData, 
                alignmentTreeName = "alignment-parameters", 
                gradientResolution = 1e-3,
                minEventsPerSetting = 10)
 
-    # inDataDir = "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/quad_scan_data_facet/sm_quad_scan_steering_split"
+    # inDataDir = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
+    #              "quad_scan_data_facet/processed/sm_quad_scan_steering_split")
     # inDataPaths = list(Path(inDataDir).rglob('*.csv'))
     # inDataPaths.sort()
 
-    # inAlignmentDir = "/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/out_data/data/global_2026_data/beamline_preparations/steering_systematic/initial_alignment_sm_steering"
+    # inAlignmentDir = ("/home/romanurmanov/work/E320/E320Prototype/E320Prototype_bpm_analysis/"
+    #                   "out_data/data/global_2026_data/beamline_preparations/"
+    #                   "steering_systematic/initial_alignment_sm_steering")
     # inAlignmentPaths = list(Path(inAlignmentDir).rglob('*.root'))
     # inAlignmentPaths.sort()
 
